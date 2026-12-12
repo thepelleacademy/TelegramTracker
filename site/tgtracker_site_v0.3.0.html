@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Telegram Tracker — نصب روی کامپیوتر خودتان</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #111c33;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-2: #0ea5e9;
+    --warn: #fbbf24;
+    --radius: 14px;
+    --max-width: 760px;
+    --gap: 20px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    line-height: 1.9;
+  }
+  main { max-width: var(--max-width); margin: 0 auto; padding: 48px 20px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .logo { width: 52px; height: 52px; flex: 0 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  .lead { color: var(--muted); margin: 8px 0 var(--gap); }
+  .card {
+    background: var(--panel);
+    border: 1px solid #1e2b48;
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-top: var(--gap);
+  }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; color: #c7d2fe; }
+  ol, ul { padding-right: 22px; margin: 0; }
+  li { margin-bottom: 8px; }
+  code, .ltr { direction: ltr; unicode-bidi: isolate; font-family: Consolas, monospace; background: #0b1224; padding: 2px 6px; border-radius: 6px; }
+  .btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+  }
+  .warn {
+    border-right: 4px solid var(--warn);
+    padding-right: 14px;
+    color: #fde68a;
+  }
+  footer { margin-top: 32px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6366f1"/>
+          <stop offset="1" stop-color="#0ea5e9"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g)"/>
+      <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M18 31 L46 19 L40 47 L31 39 L27 46 L26 37 Z" fill="#ffffff"/>
+      <circle cx="47" cy="17" r="4" fill="#fbbf24"/>
+    </svg>
+    <h1>Telegram Tracker</h1>
+  </header>
+
+  <p class="lead">
+    این سایت فقط توضیح نصب و لینک دانلود برنامه را دارد. هیچ‌کدام از اطلاعات شما، کد ورود، رمز یا پیام‌ها به این سرور ارسال نمی‌شوند؛ برنامه روی کامپیوتر خودتان اجرا می‌شود و مستقیم با سرورهای تلگرام کار می‌کند.
+  </p>
+
+  <section class="card">
+    <h2>چرا روی کامپیوتر خودم؟</h2>
+    <ul>
+      <li>کدهای ورود و رمز دو مرحله‌ای تلگرام شما از این سرور عبور نمی‌کند.</li>
+      <li>پیام‌ها و پایگاه داده فقط روی دیسک خود شما ذخیره می‌شوند.</li>
+      <li>هیچ‌کس، از جمله صاحب این سایت، به داده‌های شما دسترسی ندارد.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>نصب در ۴ مرحله (ویندوز)</h2>
+    <ol>
+      <li>پایتون ۳.۱۰ یا بالاتر را از python.org نصب کنید و گزینه «Add to PATH» را تیک بزنید.</li>
+      <li>برنامه را از گیت‌هاب دانلود کنید (ZIP یا git clone) و پوشه را از حالت فشرده خارج کنید.</li>
+      <li>فایل <code class="ltr">run_v0.2.0.bat</code> را دوبار کلیک کنید تا مرورگر روی <code class="ltr">127.0.0.1:8000</code> باز شود.</li>
+      <li>API ID و API Hash را از <span class="ltr">my.telegram.org</span> بسازید و در برنامه وارد کنید، سپس کد ورود تلگرام را تایید کنید.</li>
+    </ol>
+    <a class="btn" href="https://github.com/thepelleacademy/TelegramTracker">مشاهده و دانلود از گیت‌هاب</a>
+  </section>
+
+  <section class="card">
+    <h2 class="warn">هشدار امنیتی</h2>
+    <p class="warn" style="margin:0">
+      برنامه را روی سرور عمومی یا اینترنت باز اجرا نکنید. برنامه احراز هویت ندارد؛ هر کس به آدرس آن دسترسی داشته باشد می‌تواند پیام‌های شما را ببیند. فایل‌های <span class="ltr">config.json</span>، <span class="ltr">*.db</span> و <span class="ltr">*.session</span> را هرگز منتشر نکنید.
+    </p>
+  </section>
+
+  <footer>
+    این صفحه ایستا است، فرم ندارد، کوکی و تحلیلگر ندارد و هیچ داده‌ای از بازدیدکننده جمع‌آوری نمی‌کند.
+  </footer>
+</main>
+</body>
+</html>
