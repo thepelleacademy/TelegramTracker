@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<style>
+/* =====================================================================
+   DESIGN TOKENS: all sizes, gaps and colours live in this block.
+   ===================================================================== */
+:root {
+  /* layout */
+  --sidebar-w: 300px;
+  --topbar-h: 68px;
+  --page-pad: 26px;
+  --section-gap: 20px;
+  --stats-gap: 12px;
+  --card-min-w: 360px;
+  --card-gap: 16px;
+  --card-pad: 18px;
+  --card-radius: 18px;
+  --panel-radius: 18px;
+  --thumb-size: 84px;
+  --clamp-lines: 4;
+  --ctrl-h: 40px;
+  --ctrl-radius: 12px;
+  --icon-size: 40px;
+  --drawer-w: 500px;
+  --modal-w: 760px;
+  --blur: 18px;
+  --toast-bottom: 24px;
+
+  /* typography */
+  --font: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  --fs-base: 14px;
+  --fs-sm: 12px;
+  --fs-lg: 17px;
+  --fs-xl: 24px;
+
+  /* palette (light) */
+  --page-bg: #f3f5fb;
+  --glow-1: rgba(99, 102, 241, .13);
+  --glow-2: rgba(14, 165, 233, .12);
+  --surface: rgba(255, 255, 255, .78);
+  --surface-solid: #ffffff;
+  --surface-2: #f1f4f9;
+  --surface-3: #e8edf6;
+  --border: rgba(15, 23, 42, .08);
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #8a96a8;
+  --accent: #4f46e5;
+  --accent-2: #0ea5e9;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(79, 70, 229, .1);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow-md: 0 14px 34px -16px rgba(15, 23, 42, .25);
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --star: #f59e0b;
+  --channel: #0284c7;
+  --group: #7c3aed;
+}
+[data-theme="dark"] {
+  --page-bg: #0a0f1d;
+  --glow-1: rgba(99, 102, 241, .20);
+  --glow-2: rgba(14, 165, 233, .12);
+  --surface: rgba(15, 22, 38, .78);
+  --surface-solid: #111a2c;
+  --surface-2: #18223a;
+  --surface-3: #1f2b47;
+  --border: rgba(148, 163, 184, .13);
+  --text: #e6eaf2;
+  --text-2: #9aa6bb;
+  --text-3: #66748c;
+  --accent: #818cf8;
+  --accent-2: #38bdf8;
+  --accent-ink: #0a0f1d;
+  --accent-soft: rgba(129, 140, 248, .14);
+  --shadow-md: 0 18px 44px -18px rgba(0, 0, 0, .75);
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --star: #fbbf24;
+  --channel: #38bdf8;
+  --group: #a78bfa;
+}
+
+/* ===================== base ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  color: var(--text);
+  background-color: var(--page-bg);
+  background-image:
+    radial-gradient(1000px 560px at 100% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 520px at -8% 110%, var(--glow-2), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; direction: ltr; color: var(--text-3); }
+.muted { color: var(--text-3); }
+.warn { color: var(--warning); }
+.ltr { direction: ltr; text-align: left; }
+
+/* ===================== app shell ===================== */
+.app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--section-gap);
+  padding: 22px 18px; background: var(--surface);
+  backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur));
+  border-inline-end: 1px solid var(--border);
+}
+.main { min-width: 0; padding: var(--page-pad); display: flex; flex-direction: column; gap: 18px; }
+
+/* ===================== brand ===================== */
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 6px; }
+.brand svg { width: 46px; height: 46px; flex: none; filter: drop-shadow(0 8px 16px rgba(79, 70, 229, .35)); }
+.brand h1 { margin: 0; font-size: 17px; line-height: 1.2; font-weight: 800; letter-spacing: -.2px; }
+.brand p { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+
+/* ===================== sidebar ===================== */
+.side-section { display: flex; flex-direction: column; gap: 4px; }
+.side-title {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0 8px 6px; font-size: 11px; font-weight: 800; letter-spacing: .4px;
+  color: var(--text-3); text-transform: none;
+}
+.side-empty { margin: 0 8px; font-size: 12px; color: var(--text-3); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 11px; cursor: pointer; text-align: start;
+  background: transparent; color: var(--text-2); transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav-item.sub { padding-inline-start: 26px; font-size: 13px; }
+.nav-ico { width: 20px; text-align: center; flex: none; font-size: 14px; }
+.nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-item em {
+  font-style: normal; font-size: 11px; font-weight: 700; min-width: 26px; text-align: center;
+  padding: 1px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-2);
+}
+.nav-item.active em { background: var(--accent); color: var(--accent-ink); }
+.account {
+  margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px;
+  border-radius: 14px; background: var(--surface-solid); border: 1px solid var(--border);
+}
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 800;
+}
+.account-text { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; }
+.account-text b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-text span { color: var(--text-3); }
+
+/* ===================== topbar ===================== */
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.menu-btn { display: none; }
+.search { flex: 1 1 260px; position: relative; min-width: 200px; }
+.search input {
+  width: 100%; height: var(--ctrl-h); padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-solid); outline: none;
+  box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s;
+}
+.search input:focus, .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.search kbd {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+  font: 11px var(--font); padding: 1px 7px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-3);
+}
+.seg {
+  display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px;
+  background: var(--surface-solid); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.seg button {
+  height: 32px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--text-2); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.seg button.active { background: var(--accent); color: var(--accent-ink); }
+.live {
+  display: inline-flex; align-items: center; gap: 8px; height: var(--ctrl-h); padding: 0 14px;
+  border-radius: 999px; background: var(--surface-solid); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; color: var(--text-2); white-space: nowrap;
+}
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+.live[data-s="on"] { color: var(--success); }
+.live[data-s="on"] i { background: var(--success); box-shadow: 0 0 0 0 rgba(5, 150, 105, .5); animation: pulse 2s infinite; }
+.live[data-s="off"] { color: var(--danger); }
+.live[data-s="off"] i { background: var(--danger); }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, .45); }
+  70% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+}
+.top-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ===================== buttons & inputs ===================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--ctrl-h); padding: 0 16px; border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border); background: var(--surface-solid); color: var(--text);
+  cursor: pointer; font-weight: 600; white-space: nowrap; text-decoration: none;
+  transition: transform .08s, box-shadow .2s, background .2s;
+}
+.btn:hover { box-shadow: var(--shadow-sm); text-decoration: none; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+.btn.ghost { background: transparent; }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+.btn.block { width: 100%; }
+.icon-btn {
+  width: var(--icon-size); height: var(--icon-size); display: inline-grid; place-items: center;
+  border-radius: var(--ctrl-radius); border: 1px solid var(--border); background: var(--surface-solid);
+  cursor: pointer; font-size: 16px; color: var(--text-2); text-decoration: none;
+}
+.icon-btn:hover { color: var(--text); box-shadow: var(--shadow-sm); text-decoration: none; }
+.input {
+  width: 100%; height: var(--ctrl-h); padding: 8px 12px; border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border); background: var(--surface-solid); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.input.sm { height: 34px; font-size: 13px; }
+textarea.input { height: auto; min-height: 96px; resize: vertical; line-height: 1.8; }
+
+/* ===================== header & stats ===================== */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-head h2 { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -.3px; }
+.page-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-3); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--stats-gap); }
+.stat {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 16px; border-radius: 16px; background: var(--surface-solid);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+}
+.stat::before { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--k); }
+.stat-val { font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--k); }
+.stat-label { font-size: 12px; color: var(--text-3); }
+
+/* ===================== cards ===================== */
+.grid {
+  display: grid; align-items: start; gap: var(--card-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min-w), 100%), 1fr));
+}
+.card {
+  display: flex; flex-direction: column; gap: 12px; padding: var(--card-pad);
+  border-radius: var(--card-radius); background: var(--surface-solid);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.card.starred { border-color: color-mix(in srgb, var(--star) 45%, transparent); }
+.card.flash { animation: flash 2.4s ease-out; }
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 var(--accent-soft); }
+  15% { box-shadow: 0 0 0 8px var(--accent-soft); }
+  100% { box-shadow: var(--shadow-sm); }
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--surface-2); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.badge.type-channel { color: var(--channel); background: color-mix(in srgb, var(--channel) 12%, transparent); }
+.badge.type-group { color: var(--group); background: color-mix(in srgb, var(--group) 12%, transparent); }
+.badge.folder { color: var(--text-2); }
+.time { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.card-body { display: flex; gap: 12px; align-items: flex-start; }
+.thumb {
+  flex: none; width: var(--thumb-size); height: var(--thumb-size); border-radius: 14px;
+  background: var(--surface-3); display: grid; place-items: center; overflow: hidden; font-size: 22px;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.media-tag { font-size: 12px; color: var(--text-3); }
+.text {
+  margin: 0; white-space: pre-wrap; word-break: break-word; cursor: pointer; line-height: 1.85;
+  display: -webkit-box; -webkit-line-clamp: var(--clamp-lines); -webkit-box-orient: vertical; overflow: hidden;
+}
+.contacts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
+  color: var(--text-2); cursor: pointer; direction: ltr;
+}
+.pill:hover { color: var(--accent); text-decoration: none; }
+.card-foot {
+  margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
+.star {
+  width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--border); cursor: pointer;
+  background: var(--surface-solid); color: var(--text-3); font-size: 16px; line-height: 1;
+}
+.star:hover { color: var(--star); }
+.star.on { color: var(--star); background: color-mix(in srgb, var(--star) 14%, transparent); border-color: color-mix(in srgb, var(--star) 40%, transparent); }
+.foot-links { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.nolink { font-size: 12px; color: var(--text-3); }
+.empty {
+  display: grid; place-items: center; gap: 8px; padding: 56px 20px; text-align: center;
+  color: var(--text-2); border: 2px dashed var(--border); border-radius: var(--card-radius);
+}
+.empty-icon { font-size: 40px; }
+
+/* ===================== drawer ===================== */
+.drawer {
+  position: fixed; top: 0; bottom: 0; inset-inline-end: 0; z-index: 40;
+  width: min(var(--drawer-w), 100vw); display: flex; flex-direction: column;
+  background: var(--surface-solid); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-md);
+  transform: translateX(-105%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+.drawer.open { transform: none; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.drawer-head h3 { margin: 0; font-size: var(--fs-lg); }
+.drawer-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+.d-title { margin: 0; font-size: 19px; line-height: 1.4; }
+.d-meta { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; font-size: 13px; }
+.d-meta dt { color: var(--text-3); }
+.d-meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.d-text {
+  white-space: pre-wrap; word-break: break-word; line-height: 2; max-height: 300px; overflow: auto;
+  background: var(--surface-2); padding: 14px 16px; border-radius: 14px;
+}
+.d-block h4 { margin: 0 0 8px; font-size: 12px; color: var(--text-3); }
+.d-links { display: flex; flex-direction: column; gap: 8px; }
+.d-links .btn { justify-content: space-between; }
+.d-links .btn.primary { height: 44px; font-size: 14px; }
+.d-actions { display: flex; gap: 10px; }
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(2, 6, 23, .4); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+/* ===================== modal ===================== */
+.modal {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
+  background: rgba(2, 6, 23, .5); backdrop-filter: blur(6px); opacity: 0; transition: opacity .2s;
+}
+.modal.open { opacity: 1; }
+.modal-card {
+  width: min(var(--modal-w), 100%); max-height: calc(100vh - 40px);
+  display: flex; flex-direction: column; background: var(--surface-solid);
+  border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  transform: translateY(12px) scale(.98); transition: transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+.modal.open .modal-card { transform: none; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { margin: 0; font-size: var(--fs-lg); }
+.tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab { padding: 10px 14px; border: 0; background: none; cursor: pointer; white-space: nowrap; color: var(--text-3); font-weight: 700; border-bottom: 2px solid transparent; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.modal-body { padding: 20px; overflow-y: auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.form-grid.inline { grid-template-columns: 1fr auto; align-items: end; margin-top: 14px; }
+.form-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+.banner { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); margin-bottom: 16px; font-size: 13px; }
+.banner.ok { background: color-mix(in srgb, var(--success) 14%, transparent); }
+.hint { font-size: 12px; color: var(--text-3); margin: 14px 0 0; }
+.chat-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.chat-toolbar .input { flex: 1; }
+.chat-summary { font-size: 13px; margin-bottom: 10px; }
+.chat-list {
+  display: flex; flex-direction: column; max-height: 360px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 14px; margin-bottom: 14px;
+}
+.chat-row {
+  display: grid; grid-template-columns: auto 1fr 170px; gap: 12px; align-items: center;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+.chat-row:last-child { border-bottom: 0; }
+.chat-row:hover { background: var(--surface-2); }
+.chat-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.chat-meta { min-width: 0; }
+.chat-meta b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-meta small { font-size: 12px; color: var(--text-3); }
+.chat-save { display: flex; gap: 10px; justify-content: flex-end; }
+.chat-save .input { max-width: 240px; }
+
+/* ===================== toasts ===================== */
+.toasts {
+  position: fixed; bottom: var(--toast-bottom); left: 50%; transform: translateX(-50%);
+  z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
+}
+.toast {
+  min-width: 240px; max-width: min(420px, 90vw); padding: 11px 16px; border-radius: 14px;
+  background: var(--text); color: var(--surface-solid); box-shadow: var(--shadow-md); font-size: 13px;
+  opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast.success { background: var(--success); color: #fff; }
+.toast.error { background: var(--danger); color: #fff; }
+
+/* ===================== responsive ===================== */
+@media (max-width: 1280px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 940px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 35;
+    width: min(var(--sidebar-w), 86vw); transform: translateX(105%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+  }
+  .sidebar.open { transform: none; }
+  .menu-btn { display: inline-grid; }
+  .main { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .chat-row { grid-template-columns: auto 1fr; }
+  .chat-row .input { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===================== sidebar ===================== -->
+  <aside class="sidebar" id="sidebar" aria-label="دسته‌بندی‌ها">
+    <div class="brand" id="brand"></div>
+
+    <section class="side-section" id="navMain"></section>
+
+    <section class="side-section">
+      <h3 class="side-title">پوشه‌ها</h3>
+      <div id="folderList"></div>
+    </section>
+
+    <section class="side-section">
+      <h3 class="side-title">کانال‌ها <span id="chanCount"></span></h3>
+      <div id="chanList"></div>
+    </section>
+
+    <section class="side-section">
+      <h3 class="side-title">گروه‌ها <span id="grpCount"></span></h3>
+      <div id="grpList"></div>
+    </section>
+
+    <div class="account" id="account">
+      <div class="avatar" id="avatar">T</div>
+      <div class="account-text"><b id="acctName">حساب تلگرام</b><span id="acctText">در حال بررسی…</span></div>
+      <button class="icon-btn" id="btnChats" title="تنظیمات گروه‌ها و حساب" aria-label="تنظیمات">⚙</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ===================== main ===================== -->
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-btn" id="btnMenu" aria-label="دسته‌بندی‌ها">☰</button>
+      <div class="search">
+        <input id="search" type="search" placeholder="جستجو در متن، منبع، فرستنده، شماره…" aria-label="جستجو">
+        <kbd>/</kbd>
+      </div>
+      <div class="seg" id="mediaSeg" role="group" aria-label="نوع پیام">
+        <button data-media="all" class="active">همه</button>
+        <button data-media="text">📝 متن</button>
+        <button data-media="photo">🖼 عکس</button>
+        <button data-media="video">🎬 ویدیو</button>
+        <button data-media="document">📎 فایل</button>
+      </div>
+      <div class="top-actions">
+        <span class="live" id="livePill" data-s="wait"><i></i><span>در حال اتصال…</span></span>
+        <button class="icon-btn" id="btnTheme" title="تغییر تم" aria-label="تغییر تم">◐</button>
+        <button class="btn primary" id="btnSettings">تنظیمات</button>
+      </div>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h2 id="pageTitle">همه آگهی‌ها</h2>
+        <p id="pageSub"></p>
+      </div>
+      <button class="btn ghost sm" id="btnExport">خروجی CSV</button>
+    </div>
+
+    <section class="stats" id="stats"></section>
+    <section class="grid" id="grid" aria-live="polite"></section>
+    <div class="empty" id="empty" hidden>
+      <div class="empty-icon">📭</div>
+      <p id="emptyText"></p>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== detail drawer ===================== -->
+<aside class="drawer" id="drawer" aria-label="جزئیات آگهی">
+  <header class="drawer-head">
+    <h3>جزئیات آگهی</h3>
+    <button class="icon-btn" data-close-drawer aria-label="بستن">✕</button>
+  </header>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- ===================== settings modal ===================== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h2 id="modalTitle">تنظیمات</h2>
+      <button class="icon-btn" data-close-modal aria-label="بستن">✕</button>
+    </header>
+    <nav class="tabs">
+      <button class="tab" data-tab="conn">حساب تلگرام</button>
+      <button class="tab" data-tab="chats">گروه‌ها و کانال‌ها</button>
+      <button class="tab" data-tab="pin">رمز قفل</button>
+    </nav>
+    <div class="modal-body">
+      <section data-panel="conn" id="panelConn"></section>
+      <section data-panel="chats" id="panelChats" hidden></section>
+      <section data-panel="pin" id="panelPin" hidden></section>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= brand ================= */
+  const LOGO_SVG = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="tgG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+    <rect width="64" height="64" rx="18" fill="url(#tgG)"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-dasharray="3 5"/>
+    <path d="M14.5 31.2 47.6 18.6c1.6-.6 3.1.8 2.6 2.4l-6.4 26.4c-.4 1.7-2.3 2.2-3.6 1.2l-8.4-6.2-4.3 4.1c-.5.5-1.4.2-1.6-.5l-2-7.3-7.6-2.3c-1.7-.5-1.7-2.9 0-3.6z" fill="#fff"/>
+    <circle cx="50" cy="14" r="4.5" fill="#fbbf24" stroke="#fff" stroke-width="1.8"/>
+  </svg>`;
+  const favicon = document.createElement('link');
+  favicon.rel = 'icon';
+  favicon.href = 'data:image/svg+xml,' + encodeURIComponent(LOGO_SVG);
+  document.head.appendChild(favicon);
+  document.getElementById('brand').innerHTML = LOGO_SVG + '<div><h1>Telegram Tracker</h1><p>ردیاب آگهی‌های گروه و کانال</p></div>';
+
+  /* ================= constants ================= */
+  const API_BASE = location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
+  const STAR = 'پیگیری';
+  const NEW = 'جدید';
+  const TYPE_LABEL = { channel: 'کانال', group: 'گروه' };
+  const TYPE_ICON = { channel: '📢', group: '👥' };
+  const MEDIA_LABEL = { text: 'پیام متنی', photo: 'عکس', video: 'ویدیو', document: 'فایل' };
+  const MEDIA_ICON = { text: '📝', photo: '🖼', video: '🎬', document: '📎' };
+
+  /* ================= state ================= */
+  const state = {
+    config: null,
+    listings: [],
+    info: new Map(),          // source id -> { id, title, type, folder, count }
+    view: { kind: 'all', value: null },
+    media: 'all',
+    q: '',
+    fresh: new Set(),
+    thumbs: new Map(),
+    openId: null,
+    sse: null,
+    live: false,
+    dialogs: null,
+    selected: new Map(),      // chosen sources in the settings modal
+    chatsLoaded: false,
+    chatFilter: '',
+    modalTab: 'conn',
+    modalTimer: null,
+  };
+
+  /* ================= helpers ================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const splitList = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
+  const parseIso = (s) => new Date(String(s || '').replace(/(\.\d{3})\d+/, '$1'));
+  const dtf = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
+  const fullDate = (iso) => { const d = parseIso(iso); return isNaN(d) ? '' : dtf.format(d); };
+  const relTime = (iso) => {
+    const t = parseIso(iso).getTime();
+    if (isNaN(t)) return '';
+    const diff = (t - Date.now()) / 1000;
+    const abs = Math.abs(diff);
+    if (abs < 45) return rtf.format(0, 'second');
+    if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
+    if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
+    if (abs < 86400 * 30) return rtf.format(Math.round(diff / 86400), 'day');
+    return fullDate(iso);
+  };
+  const keyOf = (l) => String(l.chat_id);
+  const mediaKey = (l) => (l.media_type && l.media_type !== 'none' ? l.media_type : 'text');
+  const srcOf = (l) => state.info.get(keyOf(l)) || { id: keyOf(l), title: l.source_title || keyOf(l), type: l.source_type || 'group', folder: '', count: 0 };
+
+  function toast(msg, type = 'info', ms = 3600) {
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    $('#toasts').appendChild(t);
+    requestAnimationFrame(() => t.classList.add('show'));
+    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, ms);
+  }
+
+  async function copyText(text, label = 'کپی شد') {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_e) { /* ignore */ }
+      ta.remove();
+    }
+    toast(label, 'success', 1600);
+  }
+
+  function setBusy(btn, on) {
+    if (!btn) return;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.disabled = on;
+    btn.textContent = on ? '…' : btn.dataset.label;
+  }
+
+  async function api(path, { method = 'GET', body } = {}) {
+    const init = { method, headers: {} };
+    if (body !== undefined) {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(API_BASE + path, init);
+    } catch (_) {
+      throw new Error('سرور در دسترس نیست. برنامه server را اجرا کنید.');
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* no body */ }
+    if (!res.ok) {
+      let d = data && (data.detail ?? data.message);
+      if (Array.isArray(d)) d = d.map((x) => x.msg).join('، ');
+      throw new Error(d || `خطای ${res.status}`);
+    }
+    return data;
+  }
+
+  /* ================= theme ================= */
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('tg-theme', t); } catch (_) { /* ignore */ }
+  }
+  function initTheme() {
+    let t = null;
+    try { t = localStorage.getItem('tg-theme'); } catch (_) { /* ignore */ }
+    if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    setTheme(t);
+  }
+
+  /* ================= data ================= */
+  async function refreshConfig() {
+    const prev = state.config ? state.config.authorized : null;
+    try { state.config = await api('/api/config'); } catch (_) { /* keep last known */ }
+    renderAccount();
+    if (prev === false && state.config && state.config.authorized) {
+      toast('حساب تلگرام متصل شد', 'success');
+      loadListings(true);
+    }
+  }
+
+  async function loadListings(silent = false) {
+    try {
+      state.listings = await api('/api/listings');
+      render();
+    } catch (err) {
+      if (!silent) toast(err.message, 'error');
+    }
+  }
+
+  function buildInfo() {
+    const info = new Map();
+    ((state.config && state.config.allowed_chats) || []).forEach((c) => {
+      const id = String(c.id);
+      info.set(id, { id, title: c.title || id, type: c.type || '', folder: (c.folder || '').trim(), count: 0 });
+    });
+    state.listings.forEach((l) => {
+      const id = keyOf(l);
+      if (!info.has(id)) info.set(id, { id, title: l.source_title || id, type: '', folder: '', count: 0 });
+      const s = info.get(id);
+      if (!s.title || s.title === id) s.title = l.source_title || s.title;
+      if (!s.type) s.type = l.source_type || 'group';
+      s.count += 1;
+    });
+    state.info = info;
+  }
+
+  function visible() {
+    const v = state.view;
+    const q = state.q.toLowerCase();
+    return state.listings.filter((l) => {
+      if (v.kind === 'starred' && l.call_status !== STAR) return false;
+      if (v.kind === 'folder' && srcOf(l).folder !== v.value) return false;
+      if (v.kind === 'type' && srcOf(l).type !== v.value) return false;
+      if (v.kind === 'source' && keyOf(l) !== v.value) return false;
+      if (state.media !== 'all' && mediaKey(l) !== state.media) return false;
+      if (q) {
+        const hay = [l.raw_text, l.source_title, l.sender_name, l.sender_username, l.extracted_phones]
+          .map((x) => String(x || '').toLowerCase()).join('\n');
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  async function patchListing(id, changes) {
+    const l = state.listings.find((x) => x.id === id);
+    if (!l) return;
+    const body = {
+      call_status: changes.call_status ?? l.call_status,
+      notes: changes.notes ?? (l.notes || ''),
+    };
+    try {
+      const updated = await api(`/api/listings/${id}`, { method: 'PATCH', body });
+      upsert(updated, false);
+      if (changes.notes !== undefined) toast('یادداشت ذخیره شد', 'success', 1500);
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  /* ================= live updates ================= */
+  function upsert(l, isNew) {
+    const i = state.listings.findIndex((x) => x.id === l.id);
+    if (i >= 0) {
+      state.listings[i] = l;
+    } else {
+      state.listings.unshift(l);
+      if (isNew) {
+        state.fresh.add(l.id);
+        setTimeout(() => state.fresh.delete(l.id), 8000);
+        toast(`آگهی جدید از ${l.source_title || 'منبع ناشناس'}`, 'success');
+      }
+    }
+    render();
+    if (state.openId === l.id && document.activeElement?.id !== 'dNotes') openDrawer(l.id);
+  }
+
+  function connectStream() {
+    if (state.sse) state.sse.close();
+    const es = new EventSource(API_BASE + '/api/stream');
+    es.onopen = () => { state.live = true; renderLive(); };
+    es.onerror = () => { state.live = false; renderLive(); };
+    es.onmessage = (ev) => {
+      let m;
+      try { m = JSON.parse(ev.data); } catch (_) { return; }
+      if (m.type === 'new_listing' && m.listing) upsert(m.listing, true);
+      else if (m.type === 'listing_updated' && m.listing) upsert(m.listing, false);
+    };
+    state.sse = es;
+  }
+
+  /* ================= rendering ================= */
+  function render() {
+    buildInfo();
+    renderNav();
+    renderStats();
+    renderGrid();
+  }
+
+  function renderNav() {
+    const all = [...state.info.values()];
+    const nav = (kind, value, label, count, icon = '', sub = false) => `
+      <button class="nav-item${sub ? ' sub' : ''}${state.view.kind === kind && state.view.value === value ? ' active' : ''}" data-view="${kind}" data-value="${esc(value ?? '')}">
+        ${icon ? `<span class="nav-ico">${icon}</span>` : ''}<span class="nav-label">${esc(label)}</span><em>${fa(count)}</em>
+      </button>`;
+
+    $('#navMain').innerHTML =
+      nav('all', null, 'همه آگهی‌ها', state.listings.length, '◎') +
+      nav('starred', null, 'پیگیری‌ها', state.listings.filter((l) => l.call_status === STAR).length, '★');
+
+    const folders = new Map();
+    all.forEach((s) => { if (s.folder) folders.set(s.folder, (folders.get(s.folder) || 0) + s.count); });
+    $('#folderList').innerHTML = folders.size
+      ? [...folders.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fa'))
+          .map(([f, c]) => nav('folder', f, f, c, '🗂')).join('')
+      : '<p class="side-empty">پوشه‌ای نساخته‌اید. در «تنظیمات › گروه‌ها» به هر گروه یا کانال یک پوشه بدهید.</p>';
+
+    for (const type of ['channel', 'group']) {
+      const list = all.filter((s) => s.type === type).sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, 'fa'));
+      const total = list.reduce((n, s) => n + s.count, 0);
+      const html = nav('type', type, type === 'channel' ? 'همه کانال‌ها' : 'همه گروه‌ها', total, TYPE_ICON[type])
+        + list.map((s) => nav('source', s.id, s.title, s.count, '', true)).join('');
+      $(type === 'channel' ? '#chanList' : '#grpList').innerHTML = html || '<p class="side-empty">هنوز موردی دریافت نشده</p>';
+    }
+    $('#chanCount').textContent = fa(all.filter((s) => s.type === 'channel').length);
+    $('#grpCount').textContent = fa(all.filter((s) => s.type === 'group').length);
+  }
+
+  function renderStats() {
+    const today = new Date().toDateString();
+    const items = [
+      ['کل آگهی‌ها', state.listings.length, 'total'],
+      ['امروز', state.listings.filter((l) => parseIso(l.created_at).toDateString() === today).length, 'today'],
+      ['در پیگیری', state.listings.filter((l) => l.call_status === STAR).length, 'follow'],
+      ['منابع فعال', [...state.info.values()].filter((s) => s.count > 0).length, 'new'],
+    ];
+    $('#stats').innerHTML = items.map(([label, val, k]) =>
+      `<div class="stat" data-k="${k}"><span class="stat-val">${fa(val)}</span><span class="stat-label">${label}</span></div>`).join('');
+  }
+
+  function viewTitle() {
+    const v = state.view;
+    if (v.kind === 'starred') return { t: 'پیگیری‌ها', s: 'آگهی‌هایی که ستاره زده‌اید' };
+    if (v.kind === 'folder') return { t: `🗂 ${v.value}`, s: 'همه گروه‌ها و کانال‌های این پوشه' };
+    if (v.kind === 'type') return { t: v.value === 'channel' ? 'همه کانال‌ها' : 'همه گروه‌ها', s: 'پیام‌های جدید به‌صورت زنده نمایش داده می‌شوند' };
+    if (v.kind === 'source') {
+      const s = state.info.get(v.value);
+      return { t: s ? s.title : 'منبع', s: s ? `${TYPE_ICON[s.type] || ''} ${TYPE_LABEL[s.type] || ''}` : '' };
+    }
+    return { t: 'همه آگهی‌ها', s: 'از همه گروه‌ها و کانال‌های انتخابی' };
+  }
+
+  function cardHTML(l) {
+    const s = srcOf(l);
+    const mk = mediaKey(l);
+    const phones = splitList(l.extracted_phones);
+    const mentions = splitList(l.extracted_mentions);
+    const cached = state.thumbs.get(l.id);
+    const starOn = l.call_status === STAR;
+    const thumb = mk === 'text' ? '' : `
+      <div class="thumb" data-thumb="${l.id}" title="${esc(MEDIA_LABEL[mk])}">
+        ${cached && cached.has_thumb && cached.data_url ? `<img alt="" src="${cached.data_url}">` : MEDIA_ICON[mk]}
+      </div>`;
+    const contacts = phones.length || mentions.length
+      ? `<div class="contacts">${phones.map((p) => `<span class="pill" data-copy="${esc(p)}" data-label="شماره کپی شد">📞 ${esc(p)}</span>`).join('')}${mentions.map((m) => `<a class="pill" href="https://t.me/${esc(m.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(m)}</a>`).join('')}</div>`
+      : '';
+    const links = l.tg_link
+      ? `<button class="btn ghost sm" data-copy="${esc(l.tg_link)}" data-label="لینک آگهی کپی شد" title="کپی لینک">⧉</button>
+         <a class="btn primary sm" href="${esc(l.tg_link)}" target="_blank" rel="noopener">مشاهده در تلگرام ↗</a>`
+      : '<span class="nolink">لینک پیام برای این گروه در دسترس نیست</span>';
+
+    return `
+    <article class="card${state.fresh.has(l.id) ? ' flash' : ''}${starOn ? ' starred' : ''}">
+      <header class="card-head">
+        <div class="badges">
+          <span class="badge type-${esc(s.type || 'group')}">${TYPE_ICON[s.type] || '💬'} ${esc(s.title)}</span>
+          ${s.folder ? `<span class="badge folder">🗂 ${esc(s.folder)}</span>` : ''}
+        </div>
+        <time class="time" data-time="${esc(l.message_date)}" title="${esc(fullDate(l.message_date))}">${esc(relTime(l.message_date))}</time>
+      </header>
+      <div class="card-body">
+        ${thumb}
+        <div class="card-text">
+          <span class="media-tag">${MEDIA_ICON[mk]} ${esc(MEDIA_LABEL[mk])}${l.sender_name ? ' · ' + esc(l.sender_name) : ''}</span>
+          <p class="text" data-open="${l.id}" title="برای جزئیات کلیک کنید">${esc(l.raw_text)}</p>
+        </div>
+      </div>
+      ${contacts}
+      <footer class="card-foot">
+        <button class="star${starOn ? ' on' : ''}" data-star="${l.id}" title="${starOn ? 'حذف از پیگیری' : 'افزودن به پیگیری'}" aria-label="پیگیری">★</button>
+        <div class="foot-links">${links}</div>
+      </footer>
+    </article>`;
+  }
+
+  function renderGrid() {
+    const list = visible();
+    const head = viewTitle();
+    $('#pageTitle').textContent = head.t;
+    $('#pageSub').textContent = `${fa(list.length)} آگهی${head.s ? ' · ' + head.s : ''}`;
+    const grid = $('#grid');
+    const empty = $('#empty');
+    if (!list.length) {
+      grid.innerHTML = '';
+      empty.hidden = false;
+      $('#emptyText').textContent = state.listings.length
+        ? 'موردی با این فیلتر پیدا نشد.'
+        : 'هنوز آگهی‌ای دریافت نشده است. از «تنظیمات» گروه‌ها و کانال‌ها را انتخاب کنید.';
+      return;
+    }
+    empty.hidden = true;
+    grid.innerHTML = list.map(cardHTML).join('');
+    observeThumbs();
+    $$('#mediaSeg button').forEach((b) => b.classList.toggle('active', b.dataset.media === state.media));
+  }
+
+  function renderLive() {
+    const pill = $('#livePill');
+    if (!state.config) { pill.dataset.s = 'wait'; pill.lastElementChild.textContent = 'در حال اتصال…'; return; }
+    if (!state.config.authorized) { pill.dataset.s = 'off'; pill.lastElementChild.textContent = 'تلگرام وصل نیست'; return; }
+    pill.dataset.s = state.live ? 'on' : 'wait';
+    pill.lastElementChild.textContent = state.live ? 'زنده' : 'قطع – در حال اتصال مجدد';
+  }
+
+  function renderAccount() {
+    const c = state.config || {};
+    $('#acctName').textContent = c.phone || 'حساب تلگرام';
+    $('#acctText').textContent = c.authorized ? 'متصل و در حال دریافت'
+      : c.password_needed ? 'منتظر رمز دو مرحله‌ای'
+      : c.code_needed ? 'منتظر کد تایید' : 'متصل نیست';
+    $('#avatar').textContent = (c.phone || 'T').replace(/\D/g, '').slice(-2) || 'T';
+    renderLive();
+  }
+
+  /* ---- lazy thumbnails (small covers only, never full media) ---- */
+  const thumbIO = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { thumbIO.unobserve(e.target); loadThumb(e.target); }
+        });
+      }, { rootMargin: '200px' })
+    : null;
+
+  function observeThumbs() {
+    $$('[data-thumb]').forEach((el) => {
+      const id = Number(el.dataset.thumb);
+      if (state.thumbs.has(id)) { applyThumb(el, state.thumbs.get(id)); return; }
+      if (thumbIO) thumbIO.observe(el); else loadThumb(el);
+    });
+  }
+
+  async function loadThumb(el) {
+    const id = Number(el.dataset.thumb);
+    if (state.thumbs.has(id)) { applyThumb(el, state.thumbs.get(id)); return; }
+    try {
+      const data = await api(`/api/listings/${id}/thumb`);
+      state.thumbs.set(id, data);
+      applyThumb(el, data);
+    } catch (_) {
+      state.thumbs.set(id, { has_thumb: false });
+    }
+  }
+
+  function applyThumb(el, data) {
+    if (!el.isConnected || !data || !data.has_thumb || !data.data_url) return;
+    el.innerHTML = `<img alt="" src="${data.data_url}">`;
+  }
+
+  /* ---- drawer ---- */
+  function sourceLink(l) {
+    if (l.source_username) return `https://t.me/${l.source_username}`;
+    if (l.tg_link) return l.tg_link.replace(/\/\d+$/, '');
+    return '';
+  }
+
+  function drawerHTML(l) {
+    const s = srcOf(l);
+    const mk = mediaKey(l);
+    const phones = splitList(l.extracted_phones);
+    const mentions = splitList(l.extracted_mentions);
+    const starOn = l.call_status === STAR;
+    const srcLink = sourceLink(l);
+    return `
+    <div class="badges">
+      <span class="badge type-${esc(s.type || 'group')}">${TYPE_ICON[s.type] || '💬'} ${esc(TYPE_LABEL[s.type] || 'گروه')}</span>
+      ${s.folder ? `<span class="badge folder">🗂 ${esc(s.folder)}</span>` : ''}
+    </div>
+    <h3 class="d-title">${esc(s.title)}</h3>
+    <dl class="d-meta">
+      <dt>فرستنده</dt><dd>${esc(l.sender_name || '—')}${l.sender_username ? ` · <a href="https://t.me/${esc(l.sender_username)}" target="_blank" rel="noopener">@${esc(l.sender_username)}</a>` : ''}</dd>
+      <dt>زمان پیام</dt><dd>${esc(fullDate(l.message_date))}</dd>
+      <dt>نوع پیام</dt><dd>${MEDIA_ICON[mk]} ${esc(MEDIA_LABEL[mk])}</dd>
+    </dl>
+    <div class="d-text">${esc(l.raw_text)}</div>
+    ${phones.length ? `<div class="d-block"><h4>تلفن‌ها</h4><div class="contacts">${phones.map((p) =>
+      `<a class="pill" href="tel:${esc(p.replace(/[^\d+]/g, ''))}">📞 ${esc(p)}</a><button class="pill" data-copy="${esc(p)}" data-label="شماره کپی شد">کپی</button>`).join('')}</div></div>` : ''}
+    ${mentions.length ? `<div class="d-block"><h4>منشن‌ها</h4><div class="contacts">${mentions.map((m) =>
+      `<a class="pill" href="https://t.me/${esc(m.replace(/^@/, ''))}" target="_blank" rel="noopener">${esc(m)}</a>`).join('')}</div></div>` : ''}
+    <div class="d-block">
+      <h4>لینک‌ها</h4>
+      <div class="d-links">
+        ${l.tg_link ? `<a class="btn primary" href="${esc(l.tg_link)}" target="_blank" rel="noopener"><span>مشاهده پیام در تلگرام</span><span>↗</span></a>` : '<p class="muted" style="margin:0;font-size:12px">لینک مستقیم پیام برای این گروه در دسترس نیست.</p>'}
+        ${srcLink ? `<a class="btn" href="${esc(srcLink)}" target="_blank" rel="noopener"><span>ورود به ${esc(TYPE_LABEL[s.type] || 'گروه')}</span><span>↗</span></a>` : ''}
+      </div>
+    </div>
+    <div class="d-block">
+      <h4>پیگیری</h4>
+      <div class="d-actions">
+        <button class="btn ${starOn ? 'primary' : ''}" data-star-drawer="${l.id}">${starOn ? '★ در پیگیری هستم' : '☆ افزودن به پیگیری'}</button>
+      </div>
+    </div>
+    <div class="d-block">
+      <h4>یادداشت شخصی</h4>
+      <textarea id="dNotes" class="input" rows="4" placeholder="نتیجه تماس، قیمت توافقی، زمان پیگیری…">${esc(l.notes || '')}</textarea>
+      <div class="d-actions" style="margin-top:10px"><button class="btn primary" data-save-notes="${l.id}">ذخیره یادداشت</button></div>
+    </div>`;
+  }
+
+  function openDrawer(id) {
+    const l = state.listings.find((x) => x.id === id);
+    if (!l) return;
+    state.openId = id;
+    $('#drawerBody').innerHTML = drawerHTML(l);
+    $('#drawer').classList.add('open');
+    updateScrim();
+  }
+  function closeDrawer() { state.openId = null; $('#drawer').classList.remove('open'); updateScrim(); }
+  function toggleSidebar(force) {
+    const on = typeof force === 'boolean' ? force : !$('#sidebar').classList.contains('open');
+    $('#sidebar').classList.toggle('open', on);
+    updateScrim();
+  }
+  function closeSidebar() { $('#sidebar').classList.remove('open'); updateScrim(); }
+  function updateScrim() {
+    const on = $('#sidebar').classList.contains('open') || $('#drawer').classList.contains('open');
+    $('#scrim').classList.toggle('show', on);
+  }
+
+  /* ---- CSV export ---- */
+  function exportCSV() {
+    const rows = visible();
+    const head = ['زمان (ISO)', 'نوع منبع', 'منبع', 'پوشه', 'فرستنده', 'یوزرنیم', 'نوع پیام', 'تلفن‌ها', 'منشن‌ها', 'متن', 'لینک پیام', 'وضعیت', 'یادداشت'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const body = rows.map((l) => {
+      const s = srcOf(l);
+      return [l.message_date, TYPE_LABEL[s.type] || '', s.title, s.folder, l.sender_name, l.sender_username,
+        MEDIA_LABEL[mediaKey(l)], l.extracted_phones, l.extracted_mentions,
+        String(l.raw_text || '').replace(/\s+/g, ' ').trim(), l.tg_link, l.call_status, l.notes].map(q).join(',');
+    });
+    const csv = '﻿' + [head.map(q).join(','), ...body].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `telegram-tracker-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`${fa(rows.length)} آگهی خروجی گرفته شد`, 'success');
+  }
+
+  /* ================= settings modal ================= */
+  function openModal(tab) {
+    const m = $('#modal');
+    clearTimeout(state.modalTimer);
+    m.hidden = false;
+    switchTab(tab);
+    requestAnimationFrame(() => m.classList.add('open'));
+  }
+  function closeModal() {
+    const m = $('#modal');
+    if (m.hidden) return;
+    m.classList.remove('open');
+    state.modalTimer = setTimeout(() => { m.hidden = true; }, 200);
+  }
+  function switchTab(tab) {
+    state.modalTab = tab;
+    $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    $$('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+    $('#modalTitle').textContent = { conn: 'حساب تلگرام', chats: 'گروه‌ها، کانال‌ها و پوشه‌ها', pin: 'رمز قفل تنظیمات' }[tab];
+    if (tab === 'conn') renderConnPanel();
+    if (tab === 'chats') renderChatsPanel();
+    if (tab === 'pin') renderPinPanel();
+  }
+
+  /* ---- account panel ---- */
+  function renderConnPanel() {
+    const c = state.config || {};
+    const codeNeeded = !!c.code_needed && !c.authorized;
+    const pwNeeded = !!c.password_needed && !c.authorized;
+    const banner = c.authorized
+      ? '✅ حساب تلگرام متصل است و پیام‌های جدید به‌صورت زنده نمایش داده می‌شوند.'
+      : codeNeeded ? '📨 کد تایید به تلگرام ارسال شد. کد را وارد کنید.'
+      : pwNeeded ? '🔐 حساب رمز دو مرحله‌ای دارد. رمز را وارد کنید.'
+      : 'برای شروع، API ID و API Hash را از my.telegram.org بگیرید.';
+    $('#panelConn').innerHTML = `
+      <div class="banner${c.authorized ? ' ok' : ''}">${banner}</div>
+      <form id="formConnect" class="form-grid">
+        <label>API ID<input class="input ltr" name="api_id" value="${esc(c.api_id || '')}" inputmode="numeric" required></label>
+        <label>API Hash<input class="input ltr" type="password" name="api_hash" value="${esc(c.api_hash || '')}" autocomplete="off" required></label>
+        <label>شماره تلفن<input class="input ltr" name="phone" value="${esc(c.phone || '')}" placeholder="+49…" required></label>
+        ${c.pin_set ? '<label>رمز قفل<input class="input" type="password" name="pin" autocomplete="off"></label>' : ''}
+        <div class="form-actions">
+          <button class="btn primary" type="submit">${codeNeeded ? 'ارسال مجدد کد' : c.authorized ? 'اتصال مجدد' : 'ارسال کد و اتصال'}</button>
+        </div>
+      </form>
+      ${codeNeeded ? `
+      <form id="formCode" class="form-grid inline">
+        <label>کد تایید تلگرام<input class="input ltr" name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+        <button class="btn primary" type="submit">تایید کد</button>
+      </form>` : ''}
+      ${pwNeeded ? `
+      <form id="formPw" class="form-grid inline">
+        <label>رمز دو مرحله‌ای<input class="input" type="password" name="password" autocomplete="off" required></label>
+        <button class="btn primary" type="submit">تایید</button>
+      </form>` : ''}
+      <p class="hint">اطلاعات API فقط روی همین سیستم ذخیره می‌شود (فایل config.json کنار سرور).</p>`;
+  }
+
+  /* ---- sources panel: pick groups/channels, set folders ---- */
+  function allChats() {
+    const m = new Map();
+    (state.dialogs || []).forEach((d) => m.set(String(d.id), { id: String(d.id), title: d.title, type: d.type || 'group', folder: '' }));
+    state.selected.forEach((v, k) => m.set(k, { ...(m.get(k) || {}), ...v }));
+    return m;
+  }
+
+  function renderChatsPanel() {
+    const c = state.config || {};
+    if (!state.chatsLoaded) {
+      state.selected = new Map((c.allowed_chats || []).map((x) => [String(x.id), {
+        id: String(x.id), title: x.title || String(x.id), type: x.type || 'group', folder: x.folder || '',
+      }]));
+      state.chatsLoaded = true;
+    }
+    const folders = [...new Set([...state.selected.values()].map((s) => s.folder).filter(Boolean))];
+    $('#panelChats').innerHTML = `
+      <div class="chat-toolbar">
+        <button class="btn" data-act="fetch-dialogs" ${c.authorized ? '' : 'disabled'}>دریافت فهرست از تلگرام</button>
+        <input class="input" id="chatFilter" placeholder="جستجو در فهرست…" value="${esc(state.chatFilter)}">
+      </div>
+      <p class="hint" style="margin:0 0 10px">نوع منبع (کانال یا گروه) خودکار تشخیص داده می‌شود. برای هر منبع یک پوشه بدهید تا در سمت چپ دسته‌بندی شود.</p>
+      <div class="chat-summary" id="chatSummary"></div>
+      <div class="chat-list" id="chatList"></div>
+      <datalist id="folderOptions">${folders.map((f) => `<option value="${esc(f)}"></option>`).join('')}</datalist>
+      <form id="formChats" class="chat-save">
+        ${c.pin_set ? '<input class="input" type="password" name="pin" placeholder="رمز قفل" autocomplete="off">' : ''}
+        <button class="btn primary" type="submit">ذخیره تنظیمات گروه‌ها</button>
+      </form>
+      ${c.authorized ? '' : '<p class="hint">برای دیدن فهرست گروه‌ها ابتدا حساب تلگرام را وصل کنید.</p>'}`;
+    renderChatList();
+  }
+
+  function renderChatSummary() {
+    const sel = [...state.selected.values()];
+    const folders = new Set(sel.map((s) => s.folder).filter(Boolean)).size;
+    const ch = sel.filter((s) => s.type === 'channel').length;
+    $('#chatSummary').innerHTML = `<b>${fa(sel.length)}</b> منبع انتخاب شده (${fa(ch)} کانال، ${fa(sel.length - ch)} گروه) · <b>${fa(folders)}</b> پوشه` +
+      (sel.length === 0 ? ' — <span class="warn">اگر هیچ موردی انتخاب نشود، پیام‌های همه گروه‌ها ثبت می‌شود.</span>' : '');
+  }
+
+  function renderChatList() {
+    const list = $('#chatList');
+    if (!list) return;
+    const q = state.chatFilter.trim().toLowerCase();
+    const items = [...allChats().values()]
+      .filter((s) => !q || String(s.title).toLowerCase().includes(q) || s.id.includes(q))
+      .sort((a, b) => (state.selected.has(b.id) - state.selected.has(a.id)) || String(a.title).localeCompare(String(b.title), 'fa'));
+    list.innerHTML = items.length
+      ? items.map((s) => {
+          const on = state.selected.has(s.id);
+          const folder = on ? state.selected.get(s.id).folder : '';
+          return `
+          <div class="chat-row">
+            <input type="checkbox" data-chat="${esc(s.id)}" ${on ? 'checked' : ''} aria-label="انتخاب">
+            <div class="chat-meta">
+              <b>${esc(s.title)}</b>
+              <small>${TYPE_ICON[s.type] || '💬'} ${TYPE_LABEL[s.type] || 'گروه'} · <code>${esc(s.id)}</code></small>
+            </div>
+            <input class="input sm" list="folderOptions" data-folder="${esc(s.id)}" placeholder="نام پوشه" value="${esc(folder)}" ${on ? '' : 'disabled'}>
+          </div>`;
+        }).join('')
+      : '<div class="chat-row muted" style="display:block">موردی نیست. ابتدا «دریافت فهرست از تلگرام» را بزنید.</div>';
+    renderChatSummary();
+  }
+
+  async function fetchDialogs(btn) {
+    setBusy(btn, true);
+    try {
+      const r = await api('/api/dialogs');
+      state.dialogs = r.dialogs || [];
+      renderChatList();
+      toast(`${fa(state.dialogs.length)} گروه و کانال دریافت شد`, 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  /* ---- pin panel ---- */
+  function renderPinPanel() {
+    const c = state.config || {};
+    $('#panelPin').innerHTML = c.pin_set ? `
+      <p class="hint" style="margin-top:0">رمز قفل از تغییر حساب و لیست گروه‌ها جلوگیری می‌کند.</p>
+      <form id="formPin" class="form-grid">
+        <label>رمز فعلی<input class="input" type="password" name="current_pin" autocomplete="off" required></label>
+        <label>رمز جدید (خالی = حذف رمز)<input class="input" type="password" name="new_pin" autocomplete="off"></label>
+        <div class="form-actions"><button class="btn primary" type="submit">تغییر رمز</button></div>
+      </form>` : `
+      <p class="hint" style="margin-top:0">رمزی تعیین نشده است. با تعیین رمز، تغییر تنظیمات محافظت می‌شود.</p>
+      <form id="formPin" class="form-grid">
+        <label>رمز جدید<input class="input" type="password" name="new_pin" autocomplete="off" required></label>
+        <div class="form-actions"><button class="btn primary" type="submit">ثبت رمز</button></div>
+      </form>`;
+  }
+
+  /* ================= events ================= */
+  async function afterChange() {
+    await refreshConfig();
+    if (!$('#modal').hidden) switchTab(state.modalTab);
+  }
+
+  document.addEventListener('submit', async (e) => {
+    const f = e.target;
+    const id = f.id;
+    if (!['formConnect', 'formCode', 'formPw', 'formChats', 'formPin'].includes(id)) return;
+    e.preventDefault();
+    const btn = f.querySelector('button[type="submit"]');
+    const fd = new FormData(f);
+    setBusy(btn, true);
+    try {
+      if (id === 'formConnect') {
+        const r = await api('/api/connect', { method: 'POST', body: {
+          api_id: (fd.get('api_id') || '').trim(),
+          api_hash: (fd.get('api_hash') || '').trim(),
+          phone: (fd.get('phone') || '').trim(),
+          pin: fd.get('pin') || '',
+        } });
+        toast(r.message, r.ok ? 'success' : 'info', 5000);
+      } else if (id === 'formCode') {
+        const r = await api('/api/auth/verify', { method: 'POST', body: { code: (fd.get('code') || '').trim() } });
+        toast(r.message, r.ok ? 'success' : 'error', 5000);
+      } else if (id === 'formPw') {
+        const r = await api('/api/auth/verify', { method: 'POST', body: { password: fd.get('password') || '' } });
+        toast(r.message, r.ok ? 'success' : 'error', 5000);
+      } else if (id === 'formChats') {
+        const chats = [...state.selected.values()];
+        if (!chats.length && !confirm('هیچ منبعی انتخاب نشده است؛ پیام‌های همه گروه‌ها ثبت می‌شود. ادامه می‌دهید؟')) return;
+        await api('/api/chats/allowed', { method: 'POST', body: { pin: fd.get('pin') || '', chats } });
+        state.chatsLoaded = false;
+        toast('تنظیمات گروه‌ها ذخیره شد', 'success');
+      } else if (id === 'formPin') {
+        const newPin = fd.get('new_pin') || '';
+        if (!newPin && state.config && state.config.pin_set && !confirm('رمز قفل حذف شود؟')) return;
+        const r = await api('/api/security/pin', { method: 'POST', body: { current_pin: fd.get('current_pin') || '', new_pin: newPin } });
+        toast(r.message, 'success');
+      }
+    } catch (err) {
+      toast(err.message, 'error', 5000);
+    } finally {
+      setBusy(btn, false);
+      await afterChange();
+      if (id === 'formChats' || id === 'formConnect' || id === 'formCode') loadListings(true);
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('[data-chat]')) {
+      const id = t.dataset.chat;
+      if (t.checked) state.selected.set(id, allChats().get(id));
+      else state.selected.delete(id);
+      renderChatList();
+    } else if (t.matches('[data-folder]')) {
+      const s = state.selected.get(t.dataset.folder);
+      if (s) s.folder = t.value.trim();
+      renderChatSummary();
+    }
+  });
+
+  let searchTimer = null;
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'search') {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.q = t.value.trim(); renderGrid(); }, 140);
+    } else if (t.id === 'chatFilter') {
+      state.chatFilter = t.value;
+      renderChatList();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const hit = (sel) => t.closest(sel);
+    let el;
+
+    if ((el = hit('[data-view]'))) {
+      state.view = { kind: el.dataset.view, value: el.dataset.value || null };
+      render();
+      closeSidebar();
+      return;
+    }
+    if ((el = hit('#mediaSeg [data-media]'))) {
+      state.media = el.dataset.media;
+      renderGrid();
+      return;
+    }
+    if ((el = hit('[data-star]'))) {
+      const l = state.listings.find((x) => x.id === Number(el.dataset.star));
+      if (l) patchListing(l.id, { call_status: l.call_status === STAR ? NEW : STAR });
+      return;
+    }
+    if ((el = hit('[data-star-drawer]'))) {
+      const l = state.listings.find((x) => x.id === Number(el.dataset.starDrawer));
+      if (l) patchListing(l.id, { call_status: l.call_status === STAR ? NEW : STAR });
+      return;
+    }
+    if ((el = hit('[data-save-notes]'))) {
+      return patchListing(Number(el.dataset.saveNotes), { notes: $('#dNotes').value });
+    }
+    if ((el = hit('[data-copy]'))) return copyText(el.dataset.copy, el.dataset.label || 'کپی شد');
+    if ((el = hit('[data-open]'))) return openDrawer(Number(el.dataset.open));
+    if ((el = hit('[data-tab]'))) return switchTab(el.dataset.tab);
+    if ((el = hit('[data-act="fetch-dialogs"]'))) return fetchDialogs(el);
+    if (hit('[data-close-drawer]')) return closeDrawer();
+    if (hit('[data-close-modal]') || t === $('#modal')) return closeModal();
+    if (t === $('#scrim')) { closeDrawer(); closeSidebar(); return; }
+    if (hit('#btnSettings')) return openModal('conn');
+    if (hit('#btnChats')) return openModal('conn');
+    if (hit('#btnTheme')) return setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (hit('#btnExport')) return exportCSV();
+    if (hit('#btnMenu')) return toggleSidebar();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeDrawer(); closeModal(); closeSidebar(); }
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      $('#search').focus();
+    }
+  });
+
+  /* ================= boot ================= */
+  async function init() {
+    initTheme();
+    renderAccount();
+    await refreshConfig();
+    await loadListings();
+    connectStream();
+    setInterval(refreshConfig, 20000);
+    setInterval(() => loadListings(true), 45000);   // quiet safety sync; live events do the real work
+    setInterval(() => $$('[data-time]').forEach((el) => { el.textContent = relTime(el.dataset.time); }), 60000);
+    if (!state.config || !state.config.authorized) openModal('conn');
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

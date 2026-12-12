@@ -1,0 +1,8 @@
+# personal data: never commit these
+config.json
+*.db
+*.session
+*.session-journal
+personal_ad_watcher*
+__pycache__/
+.env
